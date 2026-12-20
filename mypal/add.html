@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyPal Chat</title>
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background:#171A1F; color:#E9EDEF;
+         min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .box { width:min(90vw,380px); }
+  .logo { width:80px; height:80px; border-radius:22px; background:#FFCC00; color:#1C1917;
+          font-size:44px; font-weight:800; line-height:80px; margin:0 auto 16px; }
+  h1 { font-size:22px; margin:0 0 22px; }
+  a { display:block; padding:15px; border-radius:28px; font-weight:800; text-decoration:none;
+      background:#FFCC00; color:#1C1917; margin-top:12px; }
+  a.alt { background:#262C34; color:#E9EDEF; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">M</div>
+  <h1 id="t"></h1>
+  <a id="open" href="#"></a>
+  <a id="get" class="alt" href="#"></a>
+</div>
+<script>
+  // Text in the phone's language (English if not listed)
+  var T = {
+    en: ['Add me on MyPal', 'Open MyPal', 'Install MyPal', 'MyPal is for Android phones.'],
+    th: ['เพิ่มฉันใน MyPal', 'เปิด MyPal', 'ติดตั้ง MyPal', 'MyPal ใช้ได้กับโทรศัพท์ Android'],
+    es: ['Agrégame en MyPal', 'Abrir MyPal', 'Instalar MyPal', 'MyPal es para teléfonos Android.'],
+    fr: ['Ajoute-moi sur MyPal', 'Ouvrir MyPal', 'Installer MyPal', 'MyPal est pour les téléphones Android.'],
+    pt: ['Me adicione no MyPal', 'Abrir MyPal', 'Instalar MyPal', 'O MyPal é para celulares Android.'],
+    de: ['Füge mich bei MyPal hinzu', 'MyPal öffnen', 'MyPal installieren', 'MyPal ist für Android-Handys.'],
+    it: ['Aggiungimi su MyPal', 'Apri MyPal', 'Installa MyPal', 'MyPal è per telefoni Android.'],
+    ar: ['أضفني على MyPal', 'افتح MyPal', 'ثبّت MyPal', 'MyPal لهواتف أندرويد.'],
+    zh: ['在 MyPal 上加我', '打开 MyPal', '安装 MyPal', 'MyPal 适用于安卓手机。'],
+    ja: ['MyPalで友だち追加', 'MyPalを開く', 'MyPalをインストール', 'MyPalはAndroid用です。'],
+    ko: ['MyPal에서 나를 추가하세요', 'MyPal 열기', 'MyPal 설치', 'MyPal은 안드로이드용입니다.'],
+    vi: ['Kết bạn với tôi trên MyPal', 'Mở MyPal', 'Cài MyPal', 'MyPal dành cho điện thoại Android.'],
+    id: ['Tambahkan aku di MyPal', 'Buka MyPal', 'Pasang MyPal', 'MyPal untuk ponsel Android.'],
+    ms: ['Tambah saya di MyPal', 'Buka MyPal', 'Pasang MyPal', 'MyPal untuk telefon Android.'],
+    hi: ['मुझे MyPal पर जोड़ें', 'MyPal खोलें', 'MyPal इंस्टॉल करें', 'MyPal Android फ़ोन के लिए है।'],
+    ru: ['Добавь меня в MyPal', 'Открыть MyPal', 'Установить MyPal', 'MyPal для телефонов Android.'],
+    tr: ["MyPal'da beni ekle", "MyPal'ı aç", "MyPal'ı yükle", 'MyPal Android telefonlar içindir.'],
+    sw: ['Niongeze kwenye MyPal', 'Fungua MyPal', 'Sakinisha MyPal', 'MyPal ni ya simu za Android.'],
+    yo: ['Fi mí kún un lórí MyPal', 'Ṣí MyPal', 'Fi MyPal sórí fóònù', 'MyPal wà fún fóònù Android.'],
+    ig: ['Tinye m na MyPal', 'Mepee MyPal', 'Wụnye MyPal', 'MyPal bụ maka ekwentị Android.'],
+    ha: ['Ƙara ni a MyPal', 'Buɗe MyPal', 'Saka MyPal', 'MyPal na wayoyin Android ne.'],
+    my: ['MyPal မှာ ကျွန်ုပ်ကို ထည့်ပါ', 'MyPal ဖွင့်ရန်', 'MyPal ထည့်သွင်းရန်', 'MyPal သည် Android ဖုန်းများအတွက် ဖြစ်သည်။'],
+    km: ['បន្ថែមខ្ញុំនៅលើ MyPal', 'បើក MyPal', 'ដំឡើង MyPal', 'MyPal សម្រាប់ទូរសព្ទ Android។'],
+    lo: ['ເພີ່ມຂ້ອຍໃນ MyPal', 'ເປີດ MyPal', 'ຕິດຕັ້ງ MyPal', 'MyPal ສຳລັບໂທລະສັບ Android.'],
+    tl: ['I-add mo ako sa MyPal', 'Buksan ang MyPal', 'I-install ang MyPal', 'Ang MyPal ay para sa Android.']
+  };
+  var lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  if (lang === 'in') lang = 'id';
+  if (lang === 'fi' && /fil/i.test(navigator.language)) lang = 'tl';
+  var w = T[lang] || T.en;
+  document.documentElement.lang = lang;
+  if (lang === 'ar') document.body.dir = 'rtl';
+
+  var PKG = 'com.kizi.mypal';
+  var code = (new URLSearchParams(location.search).get('c') || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  var ref = encodeURIComponent('invite=' + code);
+  var play = 'https://play.google.com/store/apps/details?id=' + PKG + '&referrer=' + ref;
+  var market = 'market://details?id=' + PKG + '&referrer=' + ref;
+  var intent = 'intent://add/' + code + '#Intent;scheme=mypal;package=' + PKG +
+               ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+  var android = /android/i.test(navigator.userAgent);
+  var iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  document.getElementById('t').textContent = iphone ? w[3] : w[0];
+  var open = document.getElementById('open'), get = document.getElementById('get');
+  open.textContent = w[1]; get.textContent = w[2];
+  open.href = android ? intent : play;
+  get.href = android ? market : play;
+  if (iphone) { open.style.display = 'none'; get.style.display = 'none'; }
+
+  // Android: open MyPal at once (or Google Play if it isn't installed)
+  if (android && code) setTimeout(function () { location.href = intent; }, 300);
+</script>
+</body>
+</html>
